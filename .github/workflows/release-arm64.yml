@@ -1,13 +1,16 @@
 name: Build Release APK (arm64)
 
 on:
+  push:
+    tags:
+      - 'v*-quick-*'
   workflow_dispatch:
     inputs:
       release_tag:
         description: 'GitHub Release tag to attach the signed arm64 APK to'
         type: string
         required: false
-        default: 'v2.0.0-quick-1'
+        default: 'v2.0.0-quick-2'
 
 permissions:
   contents: write
@@ -68,16 +71,15 @@ jobs:
       - name: Attach APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag || 'v2.0.0-quick-1' }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.0.0-quick-2' }}
           APK: ${{ steps.apk.outputs.apk_path }}
         run: |
           if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber -R "${{ github.repository }}"
           else
             gh release create "$TAG" "$APK" \
-              --target "${{ github.ref_name }}" \
-              --title "CleverKeys Release ($TAG)" \
-              --notes "Signed arm64-v8a Release APK built from commit ${{ github.sha }}." \
+              --title "CleverKeys $TAG (arm64 Release)" \
+              --notes $'## 正式版 Release APK（arm64-v8a）\n\n- **中文速成三代／速成五代（Quick 3 & Quick 5）**：內置輕量二進制碼表＋香港常用字頻＋5,828 組聯想詞、第 3 碼自動上屏、7 欄展開選字格、8 方向全形中文標點短滑。\n- **本地最近常用字置頂（On-Device MRU）**：遵守無痕模式與 Learn From My Typing 私隱開關。\n- **單手模式（One-Handed Mode）**：Enter 鍵左下短滑（↙）即時開關，側欄支援還原全闊（⤢）、左右手切換（◀/▶）、闊度切換（80%/75%/85%），橫屏自動還原全闊。\n- **Release 正式版**：個人專屬金鑰簽章、R8 壓縮優化、App 名稱 `CleverKeys`（無 Debug 字樣）。' \
               -R "${{ github.repository }}"
           fi
 
