@@ -46,9 +46,22 @@ object QuickRadicals {
         }
     }
 
-    /** Common Hong Kong full-width punctuation offered when pressing `重` (z) alone. */
+    /**
+     * Full Chinese punctuation + complete English QWERTY ASCII symbol list offered when
+     * pressing `重` (z) alone (expandable via the `▾` grid button, with MRU promotion).
+     */
     val Z_PUNCTUATION_FALLBACK: List<String> = listOf(
-        "，", "。", "、", "？", "！", "：", "；", "「", "」", "（", "）", "…", "—", "《", "》", "『", "』"
+        // Chinese full-width punctuation
+        "，", "。", "、", "？", "！", "：", "；",
+        "「", "」", "（", "）", "…", "—", "～",
+        "《", "》", "『", "』", "【", "】", "·",
+        "“", "”", "‘", "’",
+        // Complete English QWERTY ASCII symbols
+        "~", "`", "!", "@", "#", "$", "%",
+        "^", "&", "*", "(", ")", "-", "_",
+        "+", "=", "[", "]", "{", "}", "\\",
+        "|", ";", ":", "'", "\"", ",", ".",
+        "<", ">", "/", "?",
     )
 
     /** Resolve which Quick table version [language] selects, or `null` for non-Quick languages. */

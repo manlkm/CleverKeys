@@ -119,10 +119,16 @@ class QuickSessionTest {
     }
 
     @Test
-    fun `z radical alone offers Hong Kong full-width punctuation`() {
+    fun `z radical alone offers both Chinese punctuation and English QWERTY symbols`() {
         val z = session.onTextInput("重") as QuickSession.Action.UpdatePreedit
         assertThat(z.preedit).isEqualTo("重")
-        assertThat(z.candidates).containsAtLeast("，", "。", "？", "！")
+        assertThat(z.candidates).containsNoDuplicates()
+        assertThat(z.candidates).containsAtLeast(
+            "，", "。", "、", "？", "！", "「", "」", "（", "）", "～",
+            "~", "`", "!", "@", "#", "$", "%", "^", "&", "*",
+            "(", ")", "-", "_", "+", "=", "[", "]", "{", "}",
+            "\\", "|", ";", ":", "'", "\"", ",", ".", "<", ">", "/", "?",
+        )
     }
 
     @Test

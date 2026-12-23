@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chinese Quick 5 (速成五代 / 倉頡五代速成) layout for Hong Kong Traditional Chinese.
-     Bound to language="zh-hk-q5" so switching onto this layout activates Quick 5
-     automatically via CleverKeys' per-layout language binding. -->
+     Preserves 100% of English QWERTY ASCII symbol positions (including ~ | {} <> ;: ?!),
+     adds full-width Chinese punctuation on the middle-row subkeys, and pressing 重 shows
+     all Chinese + English keyboard symbols in the candidate bar / grid. -->
 <keyboard name="速成五代 (Quick 5)" script="cangjie" language="zh-hk-q5">
   <row>
-    <key c="手" ne="1" nw="～" sw="`" se="loc esc"/>
-    <key c="田" ne="2" nw="\@" sw="·"/>
+    <key c="手" ne="1" nw="~" sw="`" se="loc esc"/>
+    <key c="田" ne="2" nw="\@"/>
     <key c="水" ne="3" nw="\#" se="loc €"/>
     <key c="口" ne="4" nw="$"/>
     <key c="廿" ne="5" nw="%"/>
@@ -13,28 +14,28 @@
     <key c="山" ne="7" nw="&amp;"/>
     <key c="戈" ne="8" nw="*"/>
     <key c="人" ne="9" nw="-" se="_"/>
-    <key c="心" ne="0" nw="—" se="…"/>
+    <key c="心" ne="0" se="|"/>
   </row>
   <row>
     <key shift="0.5" c="日" nw="「" ne="」"/>
     <key c="尸" nw="『" ne="』"/>
-    <key c="木"/>
-    <key c="火"/>
-    <key c="土"/>
-    <key c="竹"/>
+    <key c="木" nw="，" ne="。"/>
+    <key c="火" nw="？" ne="！"/>
+    <key c="土" nw="：" ne="；" sw="、"/>
+    <key c="竹" nw="（" ne="）" sw="…" se="—"/>
     <key c="十" ne="+" se="="/>
-    <key c="大" nw="（" ne="）" sw="[" se="]"/>
-    <key c="中" nw="(" ne=")" sw="/" se="、"/>
+    <key c="大" nw="{" ne="}" sw="[" se="]"/>
+    <key c="中" nw="(" ne=")" sw="/" se="\\"/>
   </row>
   <row>
     <key width="1.5" c="shift" nw="home" ne="end" se="loc tab" sw="loc capslock"/>
-    <key c="重" sw="\\"/>
+    <key c="重" sw="～"/>
     <key c="難" ne="loc †"/>
-    <key c="金" sw="。" se="."/>
-    <key c="女" sw="，" se=","/>
-    <key c="月" sw="《" se="》"/>
-    <key c="弓" sw="；" se="："/>
-    <key c="一" se="！" nw="？" ne="&quot;" sw="'"/>
+    <key c="金" sw="."/>
+    <key c="女" sw=","/>
+    <key c="月" sw="&lt;" se="&gt;"/>
+    <key c="弓" sw=";" se=":"/>
+    <key c="一" nw="\?" ne="&quot;" sw="'" se="!"/>
     <key width="1.5" c="backspace" ne="delete" nw="delete_last_word"/>
   </row>
 </keyboard>
