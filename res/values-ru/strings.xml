@@ -734,6 +734,7 @@
     <string name="provenance_origin_next_word">Предсказание следующего слова</string>
     <string name="provenance_origin_autocorrect">Предложение автокоррекции</string>
     <string name="provenance_origin_typo_correction">Исправление опечатки</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Неизвестно</string>
     <string name="provenance_source">Источник: %1$s</string>
     <string name="provenance_score">Оценка: %1$d</string>

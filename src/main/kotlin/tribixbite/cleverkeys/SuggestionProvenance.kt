@@ -62,7 +62,10 @@ enum class SuggestionOrigin {
      * prompt after space) — conflating the two told users a bar entry "was autocorrected"
      * when nothing had been changed.
      */
-    TYPO_CORRECTION;
+    TYPO_CORRECTION,
+
+    /** Chinese Quick 3 (速成三代) composing candidate. */
+    QUICK;
 
     companion object {
         /**
@@ -399,5 +402,6 @@ object OriginMarkerPalette {
         // Purple: related to autocorrect's warm red but clear of indigo (CTC) and of
         // the red/orange/amber group, so a proposed fix never reads as an applied one.
         SuggestionOrigin.TYPO_CORRECTION -> 0xFFCE93D8.toInt()   // purple
+        SuggestionOrigin.QUICK -> 0xFFF48FB1.toInt()             // pink
     }
 }

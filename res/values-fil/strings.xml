@@ -739,6 +739,7 @@
     <string name="provenance_origin_next_word">Hula sa susunod na salita</string>
     <string name="provenance_origin_autocorrect">Prompt ng autocorrect</string>
     <string name="provenance_origin_typo_correction">Pagwawasto ng typo</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Hindi alam</string>
     <string name="provenance_source">Pinagmulan: %1$s</string>
     <string name="provenance_score">Score: %1$d</string>

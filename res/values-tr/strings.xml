@@ -738,6 +738,7 @@
     <string name="provenance_origin_next_word">Sonraki kelime tahmini</string>
     <string name="provenance_origin_autocorrect">Otomatik düzeltme önerisi</string>
     <string name="provenance_origin_typo_correction">Yazım hatası düzeltmesi</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Bilinmiyor</string>
     <string name="provenance_source">Kaynak: %1$s</string>
     <string name="provenance_score">Puan: %1$d</string>

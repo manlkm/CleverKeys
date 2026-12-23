@@ -1133,6 +1133,7 @@
     <string name="provenance_note_typed_undo">Ваше введене слово (торкніться, щоб скасувати)</string>
     <string name="provenance_origin_autocorrect">Запит автовиправлення</string>
     <string name="provenance_origin_typo_correction">Виправлення друкарської помилки</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_origin_contraction">Вставлення скорочення</string>
     <string name="provenance_origin_ctc">Свайп CTC (променевий пошук по trie)</string>
     <string name="provenance_origin_dictionary_prefix">Збіг префікса зі словника</string>

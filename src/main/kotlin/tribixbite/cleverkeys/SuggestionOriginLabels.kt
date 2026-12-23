@@ -25,6 +25,7 @@ internal fun SuggestionOrigin.labelRes(): Int = when (this) {
     SuggestionOrigin.NEXT_WORD -> R.string.provenance_origin_next_word
     SuggestionOrigin.AUTOCORRECT -> R.string.provenance_origin_autocorrect
     SuggestionOrigin.TYPO_CORRECTION -> R.string.provenance_origin_typo_correction
+    SuggestionOrigin.QUICK -> R.string.provenance_origin_quick
 }
 
 /**

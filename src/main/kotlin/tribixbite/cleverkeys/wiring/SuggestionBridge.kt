@@ -84,6 +84,12 @@ class SuggestionBridge(
         }
     }
 
+    private var quickController: tribixbite.cleverkeys.quick.QuickController? = null
+
+    fun setQuickController(controller: tribixbite.cleverkeys.quick.QuickController?) {
+        this.quickController = controller
+    }
+
     /**
      * Called when user selects a suggestion from suggestion bar.
      *
@@ -95,6 +101,11 @@ class SuggestionBridge(
     fun onSuggestionSelected(word: String) {
         // Trigger haptic feedback for prediction tap
         keyboardView.triggerHaptic(HapticEvent.PREDICTION_TAP)
+
+        // Quick 3 (速成三代) candidate / association tap: commit directly without swipe ML or autocorrect
+        if (quickController?.handleCandidateSelected(word, keyboard2.currentInputConnection) == true) {
+            return
+        }
 
         // Store ML data if this was a swipe prediction selection
         val isSwipeAutoInsert = contextTracker.wasLastInputSwipe()

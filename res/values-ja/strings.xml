@@ -727,6 +727,7 @@
     <string name="provenance_origin_next_word">次単語予測</string>
     <string name="provenance_origin_autocorrect">自動修正の提案</string>
     <string name="provenance_origin_typo_correction">入力ミスの修正</string>
+    <string name="provenance_origin_quick">速成 (Quick 3)</string>
     <string name="provenance_unknown">不明</string>
     <string name="provenance_source">生成元: %1$s</string>
     <string name="provenance_score">スコア: %1$d</string>

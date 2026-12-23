@@ -755,6 +755,7 @@
     <string name="provenance_origin_next_word">Predicția cuvântului următor</string>
     <string name="provenance_origin_autocorrect">Solicitare de autocorectare</string>
     <string name="provenance_origin_typo_correction">Corectarea greșelii de tastare</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Necunoscut</string>
     <string name="provenance_source">Sursă: %1$s</string>
     <string name="provenance_score">Scor: %1$d</string>

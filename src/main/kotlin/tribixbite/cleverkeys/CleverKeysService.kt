@@ -185,6 +185,9 @@ class CleverKeysService : InputMethodService(),
     // GH #186/#61: the single language-change path, built by the composition root.
     private var _activeLanguageSync: ActiveLanguageSync? = null
 
+    // Quick 3 (速成三代) composing IME controller
+    private var _quickController: tribixbite.cleverkeys.quick.QuickController? = null
+
     // Theme change broadcast receiver
     private var _themeChangeReceiver: BroadcastReceiver? = null
 
@@ -638,6 +641,13 @@ class CleverKeysService : InputMethodService(),
         // Suggestion bridge (v1.32.406: extracted to SuggestionBridge; built by the graph)
         _suggestionBridge = _graph.suggestionBridge
 
+        // Quick 3 (速成三代) composing controller: lazy-loads assets/quick/quick3.bin on first use
+        val quickController = tribixbite.cleverkeys.quick.QuickController.createFromAssets(this)
+        quickController.onLanguageChanged(config.activeLanguages().primary, currentInputConnection)
+        _quickController = quickController
+        _receiverBridge.setQuickController(quickController)
+        _suggestionBridge.setQuickController(quickController)
+
         // Wire the view's service handle (unconditional) and load prediction models if enabled
         _graph.wireSwipeTypingComponents()
 
@@ -696,6 +706,8 @@ class CleverKeysService : InputMethodService(),
         Utils.dismiss_ime_dialogs()
         _voiceInput?.release()
         _voiceInput = null
+        _quickController?.release()
+        _quickController = null
         // Tile: stop the deferred-show loop so no callback outlives the service.
         _tileShow.cancel()
         _rotationGuard.cancel()
@@ -924,6 +936,7 @@ class CleverKeysService : InputMethodService(),
 
         // Propagate config to all managers (v1.32.386: delegated to ConfigPropagator)
         _configPropagator?.propagateConfig(newConfig, resources)
+        _quickController?.setUserLearningEnabled(newConfig.personalized_learning_enabled)
 
         // GH #186/#61: the ONE language-change path. Runs after every Config refresh, so a
         // layout switch onto/off a layout with a language binding reloads exactly like a
@@ -974,6 +987,10 @@ class CleverKeysService : InputMethodService(),
         val name = LanguageDisplayNames.displayName(bound, resources.configuration.locales[0])
         showSuggestionBarMessage(getString(R.string.keyboard_lang_bound_by_layout, name))
         return true
+    }
+
+    fun onQuickPrimaryLanguageChanged(language: String) {
+        _quickController?.onLanguageChanged(language, currentInputConnection)
     }
 
     /**
@@ -1227,6 +1244,19 @@ class CleverKeysService : InputMethodService(),
         // Wire up InputConnectionProvider for accurate password text reading
         // This enables the eye toggle to show actual field content even after cursor moves
         _suggestionBar?.setInputConnectionProvider { currentInputConnection }
+
+        // Quick 3 / Quick 5 (速成): attach live bar, sync language, and classify field mode + MRU gate
+        _quickController?.let { qc ->
+            qc.attachSuggestionBar(_suggestionBar)
+            _config?.activeLanguages()?.primary?.let { qc.onLanguageChanged(it, currentInputConnection) }
+            qc.onStartInputView(
+                editorInfo = info,
+                isPasswordField = isPasswordField,
+                customTerminalPackages = _config?.custom_terminal_packages,
+                fieldAllowsPersonalizedLearning = LearningGate.fieldAllowsPersonalizedLearning(info.imeOptions),
+                userPersonalizedLearningEnabled = _config?.personalized_learning_enabled ?: true,
+            )
+        }
     }
 
     override fun setInputView(v: View) {
@@ -2127,6 +2157,15 @@ class CleverKeysService : InputMethodService(),
         if ((oldSelStart == oldSelEnd) != (newSelStart == newSelEnd)) {
             _keyboardView.set_selection_state(newSelStart != newSelEnd)
         }
+        // Quick 3 (速成三代): own our own setComposingText/commitText echoes so the 100ms
+        // cursor-sync path never wipes the Quick candidate or association bar (P0-1 fix).
+        if (_quickController?.onUpdateSelection(
+                oldSelStart, oldSelEnd, newSelStart, newSelEnd,
+                candidatesStart, candidatesEnd, currentInputConnection
+            ) == true
+        ) {
+            return
+        }
         _suggestionHandler.onEditorSelectionChanged(newSelStart, newSelEnd) {
             _keyboardView.onContinuousSelectionChanged(newSelStart, newSelEnd)
 
@@ -2156,6 +2195,8 @@ class CleverKeysService : InputMethodService(),
         }
         // Keyboard hidden / field left: stop listening and drop the uncommitted tail (FR-8).
         _voiceInput?.cancel()
+        // Quick 3: forget session state without issuing a late setComposingText("", 1) across fields.
+        _quickController?.onFinishInputView()
         _keyboardView.cancelContinuousSwipe()
         _suggestionHandler.onEditorSessionChanged()
         // Dialogs shown over the keyboard (clipboard filter, private-exposure confirm, …) go with

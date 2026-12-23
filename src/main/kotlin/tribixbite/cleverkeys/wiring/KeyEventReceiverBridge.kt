@@ -31,6 +31,14 @@ class KeyEventReceiverBridge(
 
     private var receiver: KeyboardReceiver? = null
     private var contextTracker: PredictionContextTracker? = null
+    private var quickController: tribixbite.cleverkeys.quick.QuickController? = null
+
+    /**
+     * Set the QuickController for Quick 3 (速成三代) composing input.
+     */
+    fun setQuickController(controller: tribixbite.cleverkeys.quick.QuickController?) {
+        this.quickController = controller
+    }
 
     /**
      * Set the KeyboardReceiver instance.
@@ -306,6 +314,15 @@ class KeyEventReceiverBridge(
     override fun showProcessTextNotice(message: String) {
         receiver?.showProcessTextNotice(message)
     }
+
+    override fun quickHandleText(text: String): Boolean =
+        quickController?.handleTextInput(text, keyboard2.currentInputConnection) ?: false
+
+    override fun quickHandleBackspace(): Boolean =
+        quickController?.handleBackspace(keyboard2.currentInputConnection) ?: false
+
+    override fun quickHandleEnterOrAction(): Boolean =
+        quickController?.handleEnterOrAction(keyboard2.currentInputConnection) ?: false
 
     companion object {
         /**

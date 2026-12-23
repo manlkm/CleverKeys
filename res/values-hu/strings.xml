@@ -736,6 +736,7 @@
     <string name="provenance_origin_next_word">Következő szó előrejelzése</string>
     <string name="provenance_origin_autocorrect">Automatikus javítási ajánlat</string>
     <string name="provenance_origin_typo_correction">Elírásjavítás</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Ismeretlen</string>
     <string name="provenance_source">Forrás: %1$s</string>
     <string name="provenance_score">Pontszám: %1$d</string>

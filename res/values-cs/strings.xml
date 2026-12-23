@@ -734,6 +734,7 @@
     <string name="provenance_origin_next_word">Předpověď dalšího slova</string>
     <string name="provenance_origin_autocorrect">Nabídka autokorekce</string>
     <string name="provenance_origin_typo_correction">Oprava překlepu</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Neznámé</string>
     <string name="provenance_source">Zdroj: %1$s</string>
     <string name="provenance_score">Skóre: %1$d</string>

@@ -743,6 +743,7 @@
     <string name="provenance_origin_next_word">Nākamā vārda prognoze</string>
     <string name="provenance_origin_autocorrect">Autokorektūras piedāvājums</string>
     <string name="provenance_origin_typo_correction">Drukas kļūdas labojums</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Nezināms</string>
     <string name="provenance_source">Avots: %1$s</string>
     <string name="provenance_score">Vērtējums: %1$d</string>

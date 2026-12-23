@@ -178,8 +178,10 @@ class KeyboardComponentGraph(
         val coordinator = predictionCoordinator
         val contractions = contractionManager
         ActiveLanguageSync(config.activeLanguages(), object : ActiveLanguageSync.Sink {
-            override fun reloadPrimary(language: String) =
+            override fun reloadPrimary(language: String) {
+                service.onQuickPrimaryLanguageChanged(language)
                 coordinator.reloadWordPredictorDictionary(language)
+            }
 
             override fun reloadSecondary(language: String?) =
                 coordinator.reloadWordPredictorSecondaryDictionary(language ?: LanguageDisplayNames.NONE)

@@ -1144,6 +1144,7 @@
     <string name="provenance_note_typed_undo">Từ bạn đã gõ (chạm để hoàn tác)</string>
     <string name="provenance_origin_autocorrect">Đề xuất tự sửa lỗi</string>
     <string name="provenance_origin_typo_correction">Sửa lỗi gõ</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_origin_contraction">Chèn dạng rút gọn</string>
     <string name="provenance_origin_ctc">Vuốt CTC (chùm trie)</string>
     <string name="provenance_origin_dictionary_prefix">Khớp tiền tố từ điển</string>

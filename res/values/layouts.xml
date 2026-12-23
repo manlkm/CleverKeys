@@ -16,6 +16,8 @@
     <item>armenian_ph_am</item>
     <item>beng_national</item>
     <item>beng_provat</item>
+    <item>cangjie_quick_hk</item>
+    <item>cangjie_quick5_hk</item>
     <item>cyrl_fcuzhen_mn</item>
     <item>cyrl_jcuken_as</item>
     <item>cyrl_jcuken_kk</item>
@@ -108,6 +110,8 @@
     <item>Armenian</item>
     <item>বাংলা (জাতীয়)</item>
     <item>বাংলা (প্রভাত)</item>
+    <item>速成三代 (Quick 3)</item>
+    <item>速成五代 (Quick 5)</item>
     <item>ФЦУЖЭН (Монгол)</item>
     <item>ЈЦУКЕН (Всисловѣнск)</item>
     <item>ЙЦУКЕН (Қазақша)</item>
@@ -200,6 +204,8 @@
     <item>@raw/armenian_ph_am</item>
     <item>@raw/beng_national</item>
     <item>@raw/beng_provat</item>
+    <item>@raw/cangjie_quick_hk</item>
+    <item>@raw/cangjie_quick5_hk</item>
     <item>@raw/cyrl_fcuzhen_mn</item>
     <item>@raw/cyrl_jcuken_as</item>
     <item>@raw/cyrl_jcuken_kk</item>

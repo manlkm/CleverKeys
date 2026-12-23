@@ -717,6 +717,10 @@ tasks.register('runPureTests', JavaExec) {
   description = 'Run pure JVM tests via JUnitCore (works on ARM64)'
 
   def pureTestClasses = [
+    // Quick 3 / Quick 5 (速成) pure JVM table, MRU & session tests
+    'tribixbite.cleverkeys.quick.QuickTableTest',
+    'tribixbite.cleverkeys.quick.QuickMruStoreTest',
+    'tribixbite.cleverkeys.quick.QuickSessionTest',
     // 2026-12-03 (audit H10): the runner of both tiers prints the skip count and the skipped tests.
     'tribixbite.cleverkeys.testsupport.SkipReportingRunnerTest',
     // 2026-12-03: on CI, ONNX Runtime must load, or the CTC swipe replay tests skip silently.
@@ -1705,6 +1709,8 @@ tasks.register('runMockTests', JavaExec) {
   systemProperty 'geoFull', (project.findProperty('geoFull') ?: 'false')
 
   def mockTestClasses = [
+    // Quick 3 (速成三代) controller MockK tests
+    'tribixbite.cleverkeys.quick.QuickControllerTest',
     // 2026-12-11: a retired keyboard service empties its contraction maps and takes its views apart.
     'tribixbite.cleverkeys.RetiredServiceReleaseTest',
     // 2026-12-10: a microphone prompt dismissed with Back is not recorded as "don't ask again".

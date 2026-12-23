@@ -744,6 +744,7 @@
     <string name="provenance_origin_next_word">Przewidywanie następnego słowa</string>
     <string name="provenance_origin_autocorrect">Monit autokorekty</string>
     <string name="provenance_origin_typo_correction">Poprawka literówki</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Nieznane</string>
     <string name="provenance_source">Źródło: %1$s</string>
     <string name="provenance_score">Wynik: %1$d</string>

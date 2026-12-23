@@ -730,6 +730,7 @@
     <string name="provenance_origin_next_word">Voorspelling van volgend woord</string>
     <string name="provenance_origin_autocorrect">Autocorrectieprompt</string>
     <string name="provenance_origin_typo_correction">Typfoutcorrectie</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Onbekend</string>
     <string name="provenance_source">Bron: %1$s</string>
     <string name="provenance_score">Score: %1$d</string>

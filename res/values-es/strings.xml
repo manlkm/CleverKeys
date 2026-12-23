@@ -750,6 +750,7 @@
     <string name="provenance_origin_next_word">Predicción de palabra siguiente</string>
     <string name="provenance_origin_autocorrect">Propuesta de autocorrección</string>
     <string name="provenance_origin_typo_correction">Corrección de errata</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Desconocido</string>
     <string name="provenance_source">Origen: %1$s</string>
     <string name="provenance_score">Puntuación: %1$d</string>

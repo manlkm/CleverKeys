@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chinese Quick 3 (速成三代 / 簡易) layout for Hong Kong Traditional Chinese.
+     Bound to language="zh-hk" so switching onto this layout activates Quick 3
+     automatically via CleverKeys' per-layout language binding. -->
+<keyboard name="速成三代 (Quick 3)" script="cangjie" language="zh-hk">
+  <row>
+    <key c="手" ne="1" nw="～" sw="`" se="loc esc"/>
+    <key c="田" ne="2" nw="\@" sw="·"/>
+    <key c="水" ne="3" nw="\#" se="loc €"/>
+    <key c="口" ne="4" nw="$"/>
+    <key c="廿" ne="5" nw="%"/>
+    <key c="卜" ne="6" nw="^"/>
+    <key c="山" ne="7" nw="&amp;"/>
+    <key c="戈" ne="8" nw="*"/>
+    <key c="人" ne="9" nw="-" se="_"/>
+    <key c="心" ne="0" nw="—" se="…"/>
+  </row>
+  <row>
+    <key shift="0.5" c="日" nw="「" ne="」"/>
+    <key c="尸" nw="『" ne="』"/>
+    <key c="木"/>
+    <key c="火"/>
+    <key c="土"/>
+    <key c="竹"/>
+    <key c="十" ne="+" se="="/>
+    <key c="大" nw="（" ne="）" sw="[" se="]"/>
+    <key c="中" nw="(" ne=")" sw="/" se="、"/>
+  </row>
+  <row>
+    <key width="1.5" c="shift" nw="home" ne="end" se="loc tab" sw="loc capslock"/>
+    <key c="重" sw="\\"/>
+    <key c="難" ne="loc †"/>
+    <key c="金" sw="。" se="."/>
+    <key c="女" sw="，" se=","/>
+    <key c="月" sw="《" se="》"/>
+    <key c="弓" sw="；" se="："/>
+    <key c="一" se="！" nw="？" ne="&quot;" sw="'"/>
+    <key width="1.5" c="backspace" ne="delete" nw="delete_last_word"/>
+  </row>
+</keyboard>

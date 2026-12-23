@@ -80,8 +80,10 @@ class PredictionViewSetup(
             return setupPredictionViews(null, null, null, null, null)
         }
 
-        // Check if word prediction or swipe typing is enabled
-        if (config.word_prediction_enabled || config.swipe_typing_enabled) {
+        // Check if word prediction, swipe typing, or Quick 3 composing IME is enabled
+        if (config.word_prediction_enabled || config.swipe_typing_enabled ||
+            tribixbite.cleverkeys.quick.QuickRadicals.isQuickLanguage(config.primary_language)
+        ) {
             // Re-wire the view's predictor handle whenever a prediction-capable input view is
             // built. `setSwipeTypingComponents` is null-tolerant and idempotent; the initial
             // (unconditional) wiring happens in KeyboardComponentGraph.wireSwipeTypingComponents.

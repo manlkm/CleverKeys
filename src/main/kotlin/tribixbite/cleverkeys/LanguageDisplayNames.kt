@@ -29,6 +29,9 @@ object LanguageDisplayNames {
      * @param uiLocale the locale the UI is rendered in (the app's configuration locale).
      */
     fun displayName(code: String, uiLocale: Locale): String {
+        val norm = code.trim().lowercase(Locale.ROOT).replace('_', '-')
+        if (norm == "zh-hk") return "速成三代 (Quick 3)"
+        if (norm == "zh-hk-q5") return "速成五代 (Quick 5)"
         val locale = Locale.forLanguageTag(code.replace('_', '-'))
         val language = locale.language
         // forLanguageTag yields "" for malformed tags; getDisplayName echoes unknown codes back

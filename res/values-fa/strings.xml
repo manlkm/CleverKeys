@@ -765,6 +765,7 @@
     <string name="provenance_origin_next_word">پیش‌بینی واژهٔ بعدی</string>
     <string name="provenance_origin_autocorrect">پیشنهاد تصحیح خودکار</string>
     <string name="provenance_origin_typo_correction">تصحیح غلط تایپی</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">نامشخص</string>
     <string name="provenance_source">منبع: %1$s</string>
     <string name="provenance_score">امتیاز: %1$d</string>

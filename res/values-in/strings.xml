@@ -740,6 +740,7 @@
     <string name="provenance_origin_next_word">Prediksi kata berikutnya</string>
     <string name="provenance_origin_autocorrect">Tawaran koreksi otomatis</string>
     <string name="provenance_origin_typo_correction">Koreksi salah ketik</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Tidak diketahui</string>
     <string name="provenance_source">Sumber: %1$s</string>
     <string name="provenance_score">Skor: %1$d</string>

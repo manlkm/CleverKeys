@@ -75,6 +75,13 @@ class SuggestionBar : LinearLayout {
     private var showOriginMarkers = false
     private var provenancePopup: android.widget.PopupWindow? = null
 
+    // Quick 3 (速成三代) compact candidate bar & expandable grid popup
+    private var quickCompactMode = false
+    private var quickPreeditText: String? = null
+    private var quickPreeditView: TextView? = null
+    private var quickExpandButton: TextView? = null
+    private var quickGridPopup: android.widget.PopupWindow? = null
+
     // M6 (review 2026-08-06): monotonic content generation, bumped on every
     // APPLIED bar-content change (setSuggestionsWithScores past the identical-
     // content skip, and showTemporaryMessage). Async producers snapshot it at
@@ -306,10 +313,10 @@ class SuggestionBar : LinearLayout {
         val parsed = currentSuggestions.map { Suggestion.parse(it) }
 
         // A keyboard look shows a fixed row of equal slots, best candidate in the centre
-        // (LookBarArrangement). Drawing only: pool view i still renders and taps entry i, so the
-        // commit path, the highlight (= space commit) and every accessor keep ranking order;
-        // children are added in VISUAL order, which is also TalkBack's reading order.
-        val slots = LookBarArrangement.arrange(parsed, currentHighlightIndex, currentTypedWord, lookBar)
+        // (LookBarArrangement). Quick 3 bypasses slot mode so 7-9 compact CJK characters
+        // plus the preedit chip and expand button can scroll smoothly across the bar.
+        val slots = if (quickCompactMode) null
+            else LookBarArrangement.arrange(parsed, currentHighlightIndex, currentTypedWord, lookBar)
         if (slots != null) {
             rebindSlots(parsed, slots)
             return
@@ -326,7 +333,17 @@ class SuggestionBar : LinearLayout {
         }
 
         // Build the desired ordered child sequence from the pools.
-        val desired = ArrayList<View>(count + dividerCount)
+        val desired = ArrayList<View>(count + dividerCount + 3)
+        val preedit = if (quickCompactMode) quickPreeditText else null
+        if (!preedit.isNullOrEmpty()) {
+            val badge = quickPreeditView ?: createQuickPreeditView(context).also { quickPreeditView = it }
+            badge.text = preedit
+            desired.add(badge)
+        }
+        if (quickCompactMode && count > QUICK_EXPAND_THRESHOLD) {
+            val expandBtn = quickExpandButton ?: createQuickExpandButton(context).also { quickExpandButton = it }
+            desired.add(expandBtn)
+        }
         val commit = commitHighlightIndex()
         for (i in 0 until count) {
             val suggestion = parsed[i]
@@ -511,12 +528,12 @@ class SuggestionBar : LinearLayout {
             androidx.core.widget.TextViewCompat.setAutoSizeTextTypeWithDefaults(
                 view, androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE
             )
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, SUGGESTION_TEXT_SP.toFloat())
-            val pad = dpToPx(context, 12)
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (quickCompactMode) 18f else SUGGESTION_TEXT_SP.toFloat())
+            val pad = dpToPx(context, if (quickCompactMode) 8 else 12)
             view.setPadding(pad, 0, pad, 0)
-            view.maxLines = 2
+            view.maxLines = if (quickCompactMode) 1 else 2
             view.ellipsize = null
-            view.minWidth = dpToPx(context, 80)
+            view.minWidth = dpToPx(context, if (quickCompactMode) 42 else 80)
         }
         when {
             // Centered "Add to dictionary?" prompt when it is the only suggestion.
@@ -719,6 +736,151 @@ class SuggestionBar : LinearLayout {
         provenancePopup = null
     }
 
+    /** Dismiss the expandable Quick 3 candidate grid popup if open. */
+    fun dismissQuickGridPopup() {
+        quickGridPopup?.dismiss()
+        quickGridPopup = null
+    }
+
+    /**
+     * Render Quick 3 (速成三代) composing preedit and compact CJK candidates.
+     * Shows a left-aligned preedit badge (`日月`), an expand button (`▾`) when more than
+     * [QUICK_EXPAND_THRESHOLD] candidates exist, and compact 42dp candidate tiles.
+     */
+    fun setQuickCandidates(
+        preedit: String?,
+        candidates: List<String>,
+        origin: SuggestionOrigin = SuggestionOrigin.QUICK,
+        highlightFirst: Boolean = true,
+    ) {
+        dismissQuickGridPopup()
+        val active = !preedit.isNullOrEmpty() || candidates.isNotEmpty()
+        quickCompactMode = active
+        quickPreeditText = preedit
+        val metas = if (candidates.isEmpty()) emptyList() else List(candidates.size) { SuggestionMeta(origin) }
+        val highlight = if (highlightFirst && candidates.isNotEmpty()) 0 else null
+        applySuggestionsInternal(
+            suggestions = candidates,
+            scores = null,
+            metas = metas,
+            highlightIndex = highlight,
+            typedWord = preedit,
+            preserveQuickMode = active,
+        )
+    }
+
+    private fun createQuickPreeditView(context: Context): TextView = TextView(context).apply {
+        layoutParams = LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply {
+            setMargins(0, 0, dpToPx(context, 6), 0)
+        }
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+        setTextColor(theme?.suggestionHighConfidenceColor?.takeIf { it != 0 } ?: Color.CYAN)
+        setPadding(dpToPx(context, 8), 0, dpToPx(context, 8), 0)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dpToPx(context, 6).toFloat()
+            val surface = theme?.colorKeyboardSurface?.takeIf { it != 0 } ?: Color.DKGRAY
+            setColor(Color.argb(180, Color.red(surface), Color.green(surface), Color.blue(surface)))
+        }
+        isClickable = false
+        isFocusable = false
+    }
+
+    private fun createQuickExpandButton(context: Context): TextView = TextView(context).apply {
+        text = "▾"
+        layoutParams = LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply {
+            setMargins(0, 0, dpToPx(context, 4), 0)
+        }
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+        setTextColor(theme?.suggestionHighConfidenceColor?.takeIf { it != 0 } ?: Color.CYAN)
+        setPadding(dpToPx(context, 10), 0, dpToPx(context, 10), 0)
+        minWidth = dpToPx(context, 36)
+        isClickable = true
+        isFocusable = true
+        setOnClickListener { showQuickCandidateGrid() }
+    }
+
+    private fun showQuickCandidateGrid() {
+        dismissQuickGridPopup()
+        val items = currentSuggestions.toList()
+        if (items.isEmpty()) return
+
+        val screenWidth = resources.displayMetrics.widthPixels
+        val popupWidth = (screenWidth * 0.96f).toInt().coerceAtLeast(dpToPx(context, 280))
+        val maxPopupHeight = dpToPx(context, 240)
+        val cols = 7
+        val cellSize = (popupWidth - dpToPx(context, 16)) / cols
+
+        val grid = android.widget.GridLayout(context).apply {
+            columnCount = cols
+            val pad = dpToPx(context, 6)
+            setPadding(pad, pad, pad, pad)
+        }
+
+        val textColor = theme?.suggestionTextColor?.takeIf { it != 0 } ?: Color.WHITE
+        val highlightColor = theme?.suggestionHighConfidenceColor?.takeIf { it != 0 } ?: Color.CYAN
+        items.forEachIndexed { idx, cand ->
+            val tv = TextView(context).apply {
+                text = cand
+                gravity = Gravity.CENTER
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                setTextColor(if (idx == 0) highlightColor else textColor)
+                if (idx == 0) setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+                layoutParams = android.widget.GridLayout.LayoutParams().apply {
+                    width = cellSize
+                    height = dpToPx(context, 44)
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    dismissQuickGridPopup()
+                    listener?.onSuggestionSelected(cand)
+                }
+            }
+            grid.addView(tv)
+        }
+
+        val scroller = android.widget.ScrollView(context).apply {
+            addView(grid)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dpToPx(context, 10).toFloat()
+                val bg = theme?.colorKeyboardSurface?.takeIf { it != 0 } ?: Color.DKGRAY
+                setColor(Color.argb(248, Color.red(bg), Color.green(bg), Color.blue(bg)))
+                setStroke(dpToPx(context, 1), theme?.subLabelColor?.takeIf { it != 0 } ?: Color.GRAY)
+            }
+        }
+
+        scroller.measure(
+            View.MeasureSpec.makeMeasureSpec(popupWidth, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(maxPopupHeight, View.MeasureSpec.AT_MOST)
+        )
+        val popupHeight = scroller.measuredHeight.coerceAtMost(maxPopupHeight)
+
+        val popup = android.widget.PopupWindow(scroller, popupWidth, popupHeight).apply {
+            isOutsideTouchable = true
+            isFocusable = false
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        }
+        popup.setOnDismissListener { if (quickGridPopup === popup) quickGridPopup = null }
+        quickGridPopup = popup
+        try {
+            val anchor = (parent as? View) ?: this
+            val xOff = ((anchor.width - popupWidth) / 2).coerceAtLeast(0)
+            popup.showAsDropDown(anchor, xOff, -anchor.height - popupHeight)
+        } catch (e: Exception) {
+            quickGridPopup = null
+        }
+    }
+
     /**
      * Current bar-content generation (M6). Snapshot before submitting async
      * work that will post bar content; compare on the main thread before
@@ -729,6 +891,7 @@ class SuggestionBar : LinearLayout {
 
     override fun onDetachedFromWindow() {
         dismissProvenancePopup()
+        dismissQuickGridPopup()
         super.onDetachedFromWindow()
     }
 
@@ -796,6 +959,35 @@ class SuggestionBar : LinearLayout {
         highlightIndex: Int? = 0,
         typedWord: String? = null,
     ) {
+        applySuggestionsInternal(
+            suggestions = suggestions,
+            scores = scores,
+            metas = metas,
+            highlightIndex = highlightIndex,
+            typedWord = typedWord,
+            preserveQuickMode = false,
+        )
+    }
+
+    private fun applySuggestionsInternal(
+        suggestions: List<String>?,
+        scores: List<Int>?,
+        metas: List<SuggestionMeta>? = null,
+        highlightIndex: Int? = 0,
+        typedWord: String? = null,
+        preserveQuickMode: Boolean,
+    ) {
+        if (!preserveQuickMode) {
+            if (quickCompactMode) {
+                quickCompactMode = false
+                quickPreeditText = null
+                dismissQuickGridPopup()
+                barShowsNonSuggestionContent = true
+            }
+        } else {
+            // Quick updates may change only the preedit badge; always rebind
+            barShowsNonSuggestionContent = true
+        }
         // Skip suggestion updates in password mode, unless swipe on password is enabled (#39)
         if (isPasswordMode && !allowSwipeInPasswordMode) {
             return
@@ -1432,6 +1624,7 @@ class SuggestionBar : LinearLayout {
         private const val PASSWORD_NOTICE_TEXT_SP = 13f
 
         private const val TAG = "SuggestionBar"
+        private const val QUICK_EXPAND_THRESHOLD = 6
 
         /** Suggestion text size (sp); a look's slot auto-sizes down from it. */
         private const val SUGGESTION_TEXT_SP = 16

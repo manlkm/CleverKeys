@@ -738,6 +738,7 @@
     <string name="provenance_origin_next_word">Prédiction du mot suivant</string>
     <string name="provenance_origin_autocorrect">Invite de correction automatique</string>
     <string name="provenance_origin_typo_correction">Correction de faute de frappe</string>
+    <string name="provenance_origin_quick">Quick 3 (速成)</string>
     <string name="provenance_unknown">Inconnu</string>
     <string name="provenance_source">Source : %1$s</string>
     <string name="provenance_score">Score : %1$d</string>

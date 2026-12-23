@@ -102,11 +102,20 @@ object LanguageAvailability {
         true
     }
 
-    private fun bundledLanguages(context: Context): Set<String> =
-        (context.assets.list(DICTIONARY_ASSET_DIR) ?: emptyArray())
+    private fun bundledLanguages(context: Context): Set<String> {
+        val dicts = (context.assets.list(DICTIONARY_ASSET_DIR) ?: emptyArray())
             .filter { it.endsWith(DICTIONARY_SUFFIX) }
             .map { it.removeSuffix(DICTIONARY_SUFFIX) }
             // Bundled codes are plain 2-3 letter codes (variant assets are not languages).
             .filter { it.length in 2..3 }
-            .toSet()
+            .toMutableSet()
+        val quickFiles = (context.assets.list("quick") ?: emptyArray()).toSet()
+        if ("quick3.bin" in quickFiles) {
+            dicts.add(tribixbite.cleverkeys.quick.QuickRadicals.QUICK_HK_LANGUAGE)
+        }
+        if ("quick5.bin" in quickFiles) {
+            dicts.add(tribixbite.cleverkeys.quick.QuickRadicals.QUICK5_HK_LANGUAGE)
+        }
+        return dicts
+    }
 }

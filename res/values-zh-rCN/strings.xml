@@ -1114,6 +1114,7 @@
     <string name="provenance_note_typed_undo">你输入的单词（点按可撤销）</string>
     <string name="provenance_origin_autocorrect">自动纠错提示</string>
     <string name="provenance_origin_typo_correction">错字纠正</string>
+    <string name="provenance_origin_quick">速成三代</string>
     <string name="provenance_origin_contraction">缩写注入</string>
     <string name="provenance_origin_ctc">CTC 滑动（trie 束搜索）</string>
     <string name="provenance_origin_dictionary_prefix">词典前缀匹配</string>

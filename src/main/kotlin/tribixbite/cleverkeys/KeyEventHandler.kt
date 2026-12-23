@@ -151,7 +151,11 @@ class KeyEventHandler(
         if (endsBarPrompt(key)) learningHooks?.dismissBarPrompt()
 
         when (key.getKind()) {
-            KeyValue.Kind.Char -> sendText(key.getChar().toString(), isKeyRepeat)
+            KeyValue.Kind.Char -> {
+                val text = key.getChar().toString()
+                if (!isInlineFieldActive() && recv.quickHandleText(text)) return
+                sendText(text, isKeyRepeat)
+            }
             KeyValue.Kind.String -> {
                 // An exported INTENT short swipe is a string key carrying the intent's JSON: start
                 // it, never type it (it typed `__intent__:{…}` before 2026-10-30).
@@ -159,7 +163,9 @@ class KeyEventHandler(
                 if (intentJson != null) {
                     recv.getContext()?.let { layoutIntentRunner(it, intentJson) }
                 } else {
-                    sendText(key.getString(), isKeyRepeat)
+                    val text = key.getString()
+                    if (!isInlineFieldActive() && recv.quickHandleText(text)) return
+                    sendText(text, isKeyRepeat)
                 }
             }
             KeyValue.Kind.Event -> {
@@ -168,6 +174,8 @@ class KeyEventHandler(
                     // single-line action field) never submits the app, never ends its typed word
                     // and never disarms the rotation guard (pre-tag audit 2026-12-02).
                     handleInlineFieldAction(InlineFieldKeyPolicy.forEditorAction(activeInlineField() ?: InlineField.CLIPBOARD_SEARCH))
+                } else if (key.getEvent() == KeyValue.Event.ACTION && recv.quickHandleEnterOrAction()) {
+                    // Consumed by Quick 3 (commits active composing candidate without submitting).
                 } else {
                     // W5: the IME action (send/go/search/done) ends the typed word without ever
                     // passing through handle_text_typed — let the learn funnel see it first.
@@ -240,6 +248,10 @@ class KeyEventHandler(
                 } else if (isInlineFieldActive() && handleInlineFieldAction(
                         InlineFieldKeyPolicy.forKey(activeInlineField() ?: InlineField.CLIPBOARD_SEARCH, key.getKeyevent()))) {
                     // Consumed by the inline field, or swallowed.
+                } else if (key.getKeyevent() == KeyEvent.KEYCODE_DEL && recv.quickHandleBackspace()) {
+                    // Consumed by Quick 3 composing buffer.
+                } else if (key.getKeyevent() == KeyEvent.KEYCODE_ENTER && recv.quickHandleEnterOrAction()) {
+                    // Consumed by Quick 3 (commits active candidate without submitting newline/send).
                 } else if (key.getKeyevent() == KeyEvent.KEYCODE_DEL && learningHooks?.undoSuffix() == true) {
                     // Suffix-only undo consumes even a failed edit; never fall through to word undo.
                 } else if (key.getKeyevent() == KeyEvent.KEYCODE_DEL && handleBackspaceUndoSwipe()) {
@@ -2171,6 +2183,10 @@ class KeyEventHandler(
          * input view starts next, else on the bar or as a Toast ([DeferredBarNotice]).
          */
         fun showProcessTextNotice(message: String) { showPrivateCopyFeedback(message) }
+        // Quick 3 (速成三代) composing IME hooks
+        fun quickHandleText(text: String): Boolean = false
+        fun quickHandleBackspace(): Boolean = false
+        fun quickHandleEnterOrAction(): Boolean = false
     }
 
     private inner class AutocapitalisationCallback : Autocapitalisation.Callback {
