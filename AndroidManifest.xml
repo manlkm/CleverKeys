@@ -115,7 +115,7 @@
 
     <!-- Subkey popover assign/edit screen (docs/specs/subkey-popover.md): started by the IME over
          the app being typed in, in its own task so finishing returns there. -->
-    <activity android:name="tribixbite.cleverkeys.popover.SubkeyAssignActivity" android:label="@string/subkey_assign_activity_label" android:theme="@style/subkeyAssignTheme" android:exported="false" android:directBootAware="true" android:taskAffinity="tribixbite.cleverkeys.subkeyassign" android:excludeFromRecents="true" android:noHistory="true" android:windowSoftInputMode="adjustResize" tools:targetApi="24"/>
+    <activity android:name="tribixbite.cleverkeys.popover.SubkeyAssignActivity" android:label="@string/subkey_assign_activity_label" android:theme="@style/subkeyAssignTheme" android:exported="false" android:directBootAware="true" android:taskAffinity="${applicationId}.subkeyassign" android:excludeFromRecents="true" android:noHistory="true" android:windowSoftInputMode="adjustResize" tools:targetApi="24"/>
 
     <!-- adjustResize: the screen shows the real keyboard, and Reset All's Undo snackbar was drawn
          under it (device check 2026-11-15); a resized window keeps it above the keys. -->

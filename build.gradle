@@ -232,7 +232,9 @@ android {
   // Removed explicit buildToolsVersion - both GitHub and F-Droid use AGP 8.8.2 default
 
   defaultConfig {
-    applicationId "tribixbite.cleverkeys"
+    // Unique applicationId for manlkm's Quick IME fork (prevents AV/Bitdefender
+    // re-signed-copy alerts against upstream tribixbite.cleverkeys and allows coexistence).
+    applicationId "io.github.manlkm.cleverkeys"
     // ARC-113 (2026-09-03): maintainer approved 21 → 24 to unblock the 16 KB-page-
     // aligned onnxruntime upgrade (see the dependency-line note above). README /
     // fastlane "Android 5.0+" claims become "Android 7.0+" — tracked as follow-up.
