@@ -2255,6 +2255,8 @@
     <string name="scene_motion_off_message">Анимированные сцены выключены</string>
     <string name="cmd_toggle_true_black">Чисто чёрный вкл/выкл</string>
     <string name="cmd_toggle_true_black_desc">Включает или выключает сцены на чисто чёрном</string>
+    <string name="cmd_one_handed_mode">One-Handed Mode</string>
+    <string name="cmd_one_handed_mode_desc">Toggle one-handed keyboard layout (docked left or right)</string>
     <string name="scene_true_black_on_message">Чисто чёрный включён</string>
     <string name="scene_true_black_off_message">Чисто чёрный выключен</string>
     <string name="theme_scenes_true_black_desc">Ночные версии сцен на чисто чёрном; экономит заряд на OLED-экранах</string>

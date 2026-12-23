@@ -2111,6 +2111,8 @@
     <string name="scene_motion_off_message">動くシーン：オフ</string>
     <string name="cmd_toggle_true_black">純黒 オン/オフ</string>
     <string name="cmd_toggle_true_black_desc">純黒のシーンをオンまたはオフにします</string>
+    <string name="cmd_one_handed_mode">片手モード</string>
+    <string name="cmd_one_handed_mode_desc">キーボードを片手モード（左寄せ／右寄せ）に切り替えます</string>
     <string name="scene_true_black_on_message">純黒をオンにしました</string>
     <string name="scene_true_black_off_message">純黒をオフにしました</string>
     <string name="theme_scenes_true_black_desc">シーンを純黒の夜景で表示します。OLED 画面では電池の消費が減ります</string>

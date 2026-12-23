@@ -2618,6 +2618,8 @@
     <string name="scene_motion_off_message">Animated scenes off</string>
     <string name="cmd_toggle_true_black">True Black On/Off</string>
     <string name="cmd_toggle_true_black_desc">Turn True Black Scenes on or off</string>
+    <string name="cmd_one_handed_mode">One-Handed Mode</string>
+    <string name="cmd_one_handed_mode_desc">Toggle one-handed keyboard layout (docked left or right)</string>
     <string name="scene_true_black_on_message">True black on</string>
     <string name="scene_true_black_off_message">True black off</string>
     <string name="theme_scenes_true_black_desc">Night versions of the scenes on pure black; saves battery on OLED screens</string>

@@ -814,10 +814,11 @@ class SuggestionBar : LinearLayout {
         val items = currentSuggestions.toList()
         if (items.isEmpty()) return
 
-        val screenWidth = resources.displayMetrics.widthPixels
-        val popupWidth = (screenWidth * 0.96f).toInt().coerceAtLeast(dpToPx(context, 280))
+        val anchor = (parent as? View) ?: this
+        val availWidth = if (anchor.width > 0) anchor.width else resources.displayMetrics.widthPixels
+        val popupWidth = (availWidth * 0.96f).toInt().coerceAtLeast(dpToPx(context, 240))
         val maxPopupHeight = dpToPx(context, 240)
-        val cols = 7
+        val cols = if (popupWidth < dpToPx(context, 310)) 6 else 7
         val cellSize = (popupWidth - dpToPx(context, 16)) / cols
 
         val grid = android.widget.GridLayout(context).apply {
@@ -873,7 +874,6 @@ class SuggestionBar : LinearLayout {
         popup.setOnDismissListener { if (quickGridPopup === popup) quickGridPopup = null }
         quickGridPopup = popup
         try {
-            val anchor = (parent as? View) ?: this
             val xOff = ((anchor.width - popupWidth) / 2).coerceAtLeast(0)
             popup.showAsDropDown(anchor, xOff, -anchor.height - popupHeight)
         } catch (e: Exception) {

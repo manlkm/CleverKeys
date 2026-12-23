@@ -256,6 +256,8 @@ object CommandRegistry {
         // toggling true black").
         Command("toggle_true_black", R.string.cmd_toggle_true_black, R.string.cmd_toggle_true_black_desc, Category.EVENTS,
             keywords = listOf("true", "black", "oled", "amoled", "dark", "night", "scene", "scenes", "toggle", "battery")),
+        Command("one_handed_mode", R.string.cmd_one_handed_mode, R.string.cmd_one_handed_mode_desc, Category.EVENTS,
+            keywords = listOf("one", "hand", "handed", "one-handed", "left", "right", "thumb", "compact", "單手")),
 
         // ========== MODIFIERS ==========
         Command("shift", R.string.cmd_shift, R.string.cmd_shift_desc, Category.MODIFIERS,

@@ -2196,6 +2196,8 @@
     <string name="scene_motion_off_message">صحنه‌های متحرک خاموش</string>
     <string name="cmd_toggle_true_black">سیاه خالص روشن/خاموش</string>
     <string name="cmd_toggle_true_black_desc">صحنه‌ها با سیاه خالص را روشن یا خاموش می‌کند</string>
+    <string name="cmd_one_handed_mode">One-Handed Mode</string>
+    <string name="cmd_one_handed_mode_desc">Toggle one-handed keyboard layout (docked left or right)</string>
     <string name="scene_true_black_on_message">سیاه خالص روشن شد</string>
     <string name="scene_true_black_off_message">سیاه خالص خاموش شد</string>
     <string name="theme_scenes_true_black_desc">نسخه‌های شبانهٔ صحنه‌ها روی سیاه خالص؛ در صفحه‌های OLED باتری را کمتر مصرف می‌کند</string>

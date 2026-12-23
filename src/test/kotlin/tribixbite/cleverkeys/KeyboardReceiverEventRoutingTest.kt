@@ -147,11 +147,12 @@ class KeyboardReceiverEventRoutingTest {
             "scene motion" to { service.toggleSceneMotion() },
             "true black" to { service.toggleTrueBlack() },
             "voice input" to { service.onVoiceInputKey() },
+            "one handed mode" to { service.toggleOneHandedMode() },
         )
         val events = listOf(
             KeyValue.Event.MINIMIZE_BAR, KeyValue.Event.MINIMIZE_FAB, KeyValue.Event.HIDE_KEYBOARD,
             KeyValue.Event.THEME_NEXT, KeyValue.Event.THEME_PREVIOUS, KeyValue.Event.TOGGLE_SCENE_MOTION,
-            KeyValue.Event.TOGGLE_TRUE_BLACK, KeyValue.Event.VOICE_INPUT,
+            KeyValue.Event.TOGGLE_TRUE_BLACK, KeyValue.Event.VOICE_INPUT, KeyValue.Event.ONE_HANDED_MODE,
         )
         for ((i, event) in events.withIndex()) {
             io.mockk.clearMocks(service, answers = false, recordedCalls = true, childMocks = false)

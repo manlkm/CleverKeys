@@ -2112,6 +2112,8 @@
     <string name="scene_motion_off_message">움직이는 장면 꺼짐</string>
     <string name="cmd_toggle_true_black">완전한 검정 켜기/끄기</string>
     <string name="cmd_toggle_true_black_desc">완전한 검정 장면을 켜거나 끕니다</string>
+    <string name="cmd_one_handed_mode">한 손 모드</string>
+    <string name="cmd_one_handed_mode_desc">키보드를 한 손 모드(왼쪽/오른쪽)로 전환합니다</string>
     <string name="scene_true_black_on_message">완전한 검정 켜짐</string>
     <string name="scene_true_black_off_message">완전한 검정 꺼짐</string>
     <string name="theme_scenes_true_black_desc">장면을 완전한 검정 위의 밤 풍경으로 보여 줍니다. OLED 화면에서 배터리를 아낍니다</string>

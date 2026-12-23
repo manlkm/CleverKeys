@@ -61,6 +61,8 @@ class KeyValue private constructor(
         // 2026-11-29: lock Ctrl on its key, as CAPS_LOCK locks Shift (Ctrl's North subkey on the
         // bundled layouts; maintainer). Appended (ordinal).
         CTRL_LOCK,
+        // One-Handed Mode toggle (dock left/right or expand to full width). Appended (ordinal).
+        ONE_HANDED_MODE,
     }
 
     /**
@@ -705,6 +707,7 @@ class KeyValue private constructor(
             "toggle_scene_motion" -> eventKey("◐≈", Event.TOGGLE_SCENE_MOTION, FLAG_SMALLER_FONT)
             // True Black Scenes on / off (the Appearance switch).
             "toggle_true_black" -> eventKey("◐●", Event.TOGGLE_TRUE_BLACK, FLAG_SMALLER_FONT)
+            "one_handed_mode" -> eventKey("◧", Event.ONE_HANDED_MODE, FLAG_SMALLER_FONT)
             "switch_back_gif" -> eventKey("ABC", Event.SWITCH_BACK_GIF, 0)
 
             /* Key events */

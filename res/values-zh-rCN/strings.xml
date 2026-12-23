@@ -2110,6 +2110,8 @@
     <string name="scene_motion_off_message">动态场景已关闭</string>
     <string name="cmd_toggle_true_black">纯黑 开/关</string>
     <string name="cmd_toggle_true_black_desc">开启或关闭纯黑场景</string>
+    <string name="cmd_one_handed_mode">单手模式</string>
+    <string name="cmd_one_handed_mode_desc">切换单手键盘模式（靠左或靠右显示）</string>
     <string name="scene_true_black_on_message">纯黑已开启</string>
     <string name="scene_true_black_off_message">纯黑已关闭</string>
     <string name="theme_scenes_true_black_desc">以纯黑背景显示场景的夜景版本；在 OLED 屏幕上更省电</string>

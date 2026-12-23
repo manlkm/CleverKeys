@@ -2178,6 +2178,8 @@
     <string name="scene_motion_off_message">Animierte Szenen aus</string>
     <string name="cmd_toggle_true_black">Echtes Schwarz an/aus</string>
     <string name="cmd_toggle_true_black_desc">Szenen in echtem Schwarz ein- oder ausschalten</string>
+    <string name="cmd_one_handed_mode">One-Handed Mode</string>
+    <string name="cmd_one_handed_mode_desc">Toggle one-handed keyboard layout (docked left or right)</string>
     <string name="scene_true_black_on_message">Echtes Schwarz an</string>
     <string name="scene_true_black_off_message">Echtes Schwarz aus</string>
     <string name="theme_scenes_true_black_desc">Nachtversionen der Szenen auf reinem Schwarz; spart Akku auf OLED-Bildschirmen</string>

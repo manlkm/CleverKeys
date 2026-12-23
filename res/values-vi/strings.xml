@@ -2140,6 +2140,8 @@
     <string name="scene_motion_off_message">Đã tắt cảnh chuyển động</string>
     <string name="cmd_toggle_true_black">Đen tuyền bật/tắt</string>
     <string name="cmd_toggle_true_black_desc">Bật hoặc tắt cảnh nền đen tuyền</string>
+    <string name="cmd_one_handed_mode">One-Handed Mode</string>
+    <string name="cmd_one_handed_mode_desc">Toggle one-handed keyboard layout (docked left or right)</string>
     <string name="scene_true_black_on_message">Đã bật đen tuyền</string>
     <string name="scene_true_black_off_message">Đã tắt đen tuyền</string>
     <string name="theme_scenes_true_black_desc">Phiên bản ban đêm của các cảnh trên nền đen tuyền; tiết kiệm pin trên màn hình OLED</string>

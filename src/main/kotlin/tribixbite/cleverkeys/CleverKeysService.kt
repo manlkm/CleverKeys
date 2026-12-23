@@ -80,6 +80,10 @@ class CleverKeysService : InputMethodService(),
             MinimizedKeyboardView(this).apply { onExpand = { _minimizer.expand() } }
         },
     )
+    // One-Handed Mode (單手模式): docks inputView left/right at 80%/75%/85% with a side control gutter.
+    private var _oneHandedState = tribixbite.cleverkeys.onehand.OneHandedState()
+    private var _oneHandedFrame: tribixbite.cleverkeys.onehand.OneHandedFrameView? = null
+    private var _oneHandedBaseView: View? = null
     private lateinit var _keyeventhandler: KeyEventHandler
 
     // Layout management (v1.32.363: extracted to LayoutManager)
@@ -501,6 +505,18 @@ class CleverKeysService : InputMethodService(),
         ComposeKeyData.initialize(this)
 
         val prefs = DirectBootAwarePreferences.get_shared_preferences(this)
+        _oneHandedState = tribixbite.cleverkeys.onehand.OneHandedState(
+            initialMode = tribixbite.cleverkeys.onehand.OneHandedMode.fromStored(
+                prefs.getString(tribixbite.cleverkeys.onehand.OneHandedState.PREF_MODE, null)
+            ),
+            initialLastSide = tribixbite.cleverkeys.onehand.OneHandedMode.fromStored(
+                prefs.getString(tribixbite.cleverkeys.onehand.OneHandedState.PREF_LAST_SIDE, "RIGHT")
+            ),
+            initialWidthPercent = prefs.getInt(
+                tribixbite.cleverkeys.onehand.OneHandedState.PREF_WIDTH_PERCENT,
+                tribixbite.cleverkeys.onehand.OneHandedState.DEFAULT_WIDTH_PERCENT
+            ),
+        )
         _handler = Handler(mainLooper)
         _lastOrientation = resources.configuration.orientation
 
@@ -708,6 +724,9 @@ class CleverKeysService : InputMethodService(),
         _voiceInput = null
         _quickController?.release()
         _quickController = null
+        _oneHandedFrame?.detachContent()
+        _oneHandedFrame = null
+        _oneHandedBaseView = null
         // Tile: stop the deferred-show loop so no callback outlives the service.
         _tileShow.cancel()
         _rotationGuard.cancel()
@@ -1260,9 +1279,16 @@ class CleverKeysService : InputMethodService(),
     }
 
     override fun setInputView(v: View) {
+        val isMinimizedView = v === _minimizer.minimized
+        val unwrapped = if (!isMinimizedView && v !== _oneHandedFrame) {
+            _oneHandedBaseView = v
+            applyOneHandedWrapper(v)
+        } else {
+            v
+        }
         // While minimized the requested view is remembered as the one to expand back to, and
         // the minimized view stays (gh #175).
-        val shown = _minimizer.resolve(v)
+        val shown = _minimizer.resolve(unwrapped)
         val parent = shown.parent
         if (parent != null && parent is ViewGroup) {
             parent.removeView(shown)
@@ -1272,6 +1298,61 @@ class CleverKeysService : InputMethodService(),
         installWindowRefit()
         updateSoftInputWindowLayoutParams()
         shown.requestApplyInsets()
+    }
+
+    private fun applyOneHandedWrapper(baseView: View): View {
+        val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val effective = _oneHandedState.effectiveMode(isLandscape)
+        if (!effective.isActive) {
+            _oneHandedFrame?.detachContent()
+            return baseView
+        }
+        val frame = _oneHandedFrame ?: tribixbite.cleverkeys.onehand.OneHandedFrameView(this).apply {
+            onExit = { exitOneHandedMode() }
+            onFlipSide = { flipOneHandedSide() }
+            onCycleWidth = { cycleOneHandedWidth() }
+        }.also { _oneHandedFrame = it }
+        frame.bind(baseView, effective, _oneHandedState.widthPercent, _keyboardView.getTheme())
+        return frame
+    }
+
+    private fun persistAndRefreshOneHanded() {
+        val prefs = DirectBootAwarePreferences.get_shared_preferences(this)
+        prefs.edit()
+            .putString(tribixbite.cleverkeys.onehand.OneHandedState.PREF_MODE, _oneHandedState.mode.name)
+            .putString(tribixbite.cleverkeys.onehand.OneHandedState.PREF_LAST_SIDE, _oneHandedState.lastSide.name)
+            .putInt(tribixbite.cleverkeys.onehand.OneHandedState.PREF_WIDTH_PERCENT, _oneHandedState.widthPercent)
+            .apply()
+        val base = _oneHandedBaseView ?: _inputViewContainer ?: _keyboardView
+        setInputView(base)
+    }
+
+    fun toggleOneHandedMode() {
+        val mode = _oneHandedState.toggle()
+        persistAndRefreshOneHanded()
+        val msg = when (mode) {
+            tribixbite.cleverkeys.onehand.OneHandedMode.RIGHT -> "One-handed: Right (${_oneHandedState.widthPercent}%)"
+            tribixbite.cleverkeys.onehand.OneHandedMode.LEFT -> "One-handed: Left (${_oneHandedState.widthPercent}%)"
+            tribixbite.cleverkeys.onehand.OneHandedMode.OFF -> "Full-width keyboard"
+        }
+        showSuggestionBarMessage(msg)
+    }
+
+    private fun flipOneHandedSide() {
+        _oneHandedState.flipSide()
+        persistAndRefreshOneHanded()
+    }
+
+    private fun cycleOneHandedWidth() {
+        val pct = _oneHandedState.cycleWidth()
+        persistAndRefreshOneHanded()
+        showSuggestionBarMessage("One-handed width: $pct%")
+    }
+
+    private fun exitOneHandedMode() {
+        _oneHandedState.exit()
+        persistAndRefreshOneHanded()
+        showSuggestionBarMessage("Full-width keyboard")
     }
 
     // =========================================================================

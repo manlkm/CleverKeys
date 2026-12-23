@@ -2214,6 +2214,8 @@
     <string name="scene_motion_off_message">Scènes animées désactivées</string>
     <string name="cmd_toggle_true_black">Activer/désactiver le noir pur</string>
     <string name="cmd_toggle_true_black_desc">Active ou désactive les scènes en noir pur</string>
+    <string name="cmd_one_handed_mode">One-Handed Mode</string>
+    <string name="cmd_one_handed_mode_desc">Toggle one-handed keyboard layout (docked left or right)</string>
     <string name="scene_true_black_on_message">Noir pur activé</string>
     <string name="scene_true_black_off_message">Noir pur désactivé</string>
     <string name="theme_scenes_true_black_desc">Versions de nuit des scènes sur noir pur ; économise la batterie sur les écrans OLED</string>
