@@ -77,7 +77,7 @@ class QuickController(
         get() = session?.isComposing == true
 
     val hasActiveBarContent: Boolean
-        get() = session?.let { it.isComposing || it.isAssociationActive } == true
+        get() = session?.let { it.isComposing || it.isAssociationActive || it.isSwipeReplaceActive } == true
 
     val isMruAllowed: Boolean
         get() = fieldMode != FieldMode.OFF && fieldLearningAllowed && userLearningEnabled
@@ -166,11 +166,11 @@ class QuickController(
         if (!isEnabled) return false
         val sess = session ?: return false
 
-        // 1. Absorb our own setComposingText / commitText selection echoes so the 100 ms cursor
-        //    sync doesn't clear the Quick candidates or post-commit associations.
+        // 1. Absorb our own setComposingText / commitText / deleteSurroundingText selection echoes
+        //    so the 100 ms cursor sync doesn't clear Quick candidates, swipe homophones, or associations.
         if (ownedEchoBudget > 0 && nowMs <= ownedEchoDeadlineMs) {
             ownedEchoBudget--
-            if (sess.isComposing || sess.isAssociationActive) {
+            if (sess.isComposing || sess.isAssociationActive || sess.isSwipeReplaceActive) {
                 if (fieldMode == FieldMode.EDITOR_SPAN && sess.isComposing) {
                     editorSpanActive = candidatesStart >= 0 && candidatesEnd > candidatesStart
                 }
@@ -203,8 +203,11 @@ class QuickController(
             return false
         }
 
-        // 3. If user moved the caret while showing post-commit associations, drop associations.
-        if (sess.isAssociationActive && (newSelStart != oldSelStart || newSelEnd != oldSelEnd)) {
+        // 3. If user moved the caret while showing associations or swipe-replace homophones,
+        //    drop them immediately so tapping a stale candidate can never edit the wrong location.
+        if ((sess.isAssociationActive || sess.isSwipeReplaceActive) &&
+            (newSelStart != oldSelStart || newSelEnd != oldSelEnd)
+        ) {
             resetInternalState()
             clearBar()
         }
@@ -216,6 +219,27 @@ class QuickController(
         if (!isEnabled) return false
         val sess = ensureSession() ?: return false
         val action = sess.onTextInput(text)
+        return applyAction(action, ic)
+    }
+
+    /**
+     * Handle a single-stroke Quick swipe from [firstRadicalOrCode] to [secondRadicalOrCode].
+     * In normal editable fields ([FieldMode.EDITOR_SPAN]), commits the #1 candidate immediately
+     * and leaves homophones in the candidate bar for one-tap replacement.
+     */
+    fun handleSwipeCodePair(
+        firstRadicalOrCode: Char,
+        secondRadicalOrCode: Char,
+        ic: InputConnection?,
+    ): Boolean {
+        if (!isEnabled) return false
+        val sess = ensureSession() ?: return false
+        val instantCommit = (fieldMode == FieldMode.EDITOR_SPAN)
+        val action = sess.onSwipeCodePair(
+            firstRadicalOrCode = firstRadicalOrCode,
+            secondRadicalOrCode = secondRadicalOrCode,
+            instantCommit = instantCommit,
+        )
         return applyAction(action, ic)
     }
 
@@ -239,7 +263,7 @@ class QuickController(
     fun handleCandidateSelected(candidate: String, ic: InputConnection?): Boolean {
         if (!isEnabled) return false
         val sess = session ?: return false
-        if (!sess.isComposing && !sess.isAssociationActive) return false
+        if (!sess.isComposing && !sess.isAssociationActive && !sess.isSwipeReplaceActive) return false
         val action = sess.onCandidateSelected(candidate)
         return applyAction(action, ic)
     }
@@ -275,6 +299,22 @@ class QuickController(
                 if (ic != null) {
                     armOwnedEcho(1)
                     ic.commitText(action.committedText, 1)
+                    editorSpanActive = false
+                }
+                renderCandidates(action.preeditBadge, action.nextCandidates, action.isAssociation)
+                true
+            }
+            is QuickSession.Action.ReplaceCommitted -> {
+                if (ic != null && (action.deleteLength > 0 || action.replacementText.isNotEmpty())) {
+                    armOwnedEcho(2)
+                    ic.beginBatchEdit()
+                    if (action.deleteLength > 0) {
+                        ic.deleteSurroundingText(action.deleteLength, 0)
+                    }
+                    if (action.replacementText.isNotEmpty()) {
+                        ic.commitText(action.replacementText, 1)
+                    }
+                    ic.endBatchEdit()
                     editorSpanActive = false
                 }
                 renderCandidates("", action.nextCandidates, action.isAssociation)
@@ -317,7 +357,7 @@ class QuickController(
 
     private fun refreshBar() {
         val sess = session ?: return
-        renderCandidates(sess.displayPreedit, sess.candidates, sess.isAssociationActive)
+        renderCandidates(sess.barPreedit, sess.candidates, sess.isAssociationActive)
     }
 
     private fun clearBar() {

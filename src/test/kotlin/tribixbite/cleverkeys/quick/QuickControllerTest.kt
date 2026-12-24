@@ -169,4 +169,72 @@ class QuickControllerTest {
         )
         assertThat(dualController.isMruAllowed).isFalse()
     }
+
+    @Test
+    fun `swipe code pair in normal field commits immediately and replaces via deleteSurroundingText`() {
+        var lastBadge = ""
+        var lastCandidates: List<String> = emptyList()
+        controller.setOnCandidatesChangedListener { badge, cands, _ ->
+            lastBadge = badge
+            lastCandidates = cands
+        }
+        controller.onLanguageChanged("zh-hk", ic)
+        controller.onStartInputView(normalEditor(), isPasswordField = false, customTerminalPackages = emptySet())
+
+        // Swipe 竹 -> 日 immediately commits 白 and shows 竹日 homophones in bar
+        assertThat(controller.handleSwipeCodePair('竹', '日', ic)).isTrue()
+        verify { ic.commitText("白", 1) }
+        assertThat(lastBadge).isEqualTo("竹日")
+        assertThat(lastCandidates).contains("香")
+        assertThat(controller.hasActiveBarContent).isTrue()
+
+        // Own commit echo is absorbed so replacement strip stays alive
+        assertThat(controller.onUpdateSelection(0, 0, 1, 1, -1, -1, ic)).isTrue()
+        assertThat(controller.hasActiveBarContent).isTrue()
+
+        // Tapping 香 atomically deletes 白 and commits 香
+        assertThat(controller.handleCandidateSelected("香", ic)).isTrue()
+        verify { ic.beginBatchEdit() }
+        verify { ic.deleteSurroundingText(1, 0) }
+        verify { ic.commitText("香", 1) }
+        verify { ic.endBatchEdit() }
+    }
+
+    @Test
+    fun `foreign caret move after swipe drops replacement window so stale tap cannot delete wrong text`() {
+        controller.onLanguageChanged("zh-hk", ic)
+        controller.onStartInputView(normalEditor(), isPasswordField = false, customTerminalPackages = emptySet())
+
+        assertThat(controller.handleSwipeCodePair('竹', '日', ic)).isTrue()
+        // Absorb own commit echo
+        assertThat(controller.onUpdateSelection(0, 0, 1, 1, -1, -1, ic)).isTrue()
+
+        // Foreign caret jump invalidates replacement mode
+        assertThat(controller.onUpdateSelection(1, 1, 5, 5, -1, -1, ic)).isFalse()
+        assertThat(controller.hasActiveBarContent).isFalse()
+        assertThat(controller.handleCandidateSelected("香", ic)).isFalse()
+        verify(exactly = 0) { ic.deleteSurroundingText(any(), any()) }
+    }
+
+    @Test
+    fun `swipe code pair in blind terminal field uses safe bar preedit without instant commit`() {
+        var lastPreedit = ""
+        var lastCandidates: List<String> = emptyList()
+        controller.setOnCandidatesChangedListener { p, c, _ ->
+            lastPreedit = p
+            lastCandidates = c
+        }
+        controller.onLanguageChanged("zh-hk", ic)
+        controller.onStartInputView(terminalEditor(), isPasswordField = false, customTerminalPackages = emptySet())
+
+        assertThat(controller.handleSwipeCodePair('竹', '日', ic)).isTrue()
+        assertThat(lastPreedit).isEqualTo("竹日")
+        assertThat(lastCandidates).contains("香")
+        verify(exactly = 0) { ic.commitText(any(), any()) }
+        verify(exactly = 0) { ic.setComposingText(any(), any()) }
+        verify(exactly = 0) { ic.deleteSurroundingText(any(), any()) }
+
+        assertThat(controller.handleCandidateSelected("香", ic)).isTrue()
+        verify(exactly = 1) { ic.commitText("香", 1) }
+    }
 }

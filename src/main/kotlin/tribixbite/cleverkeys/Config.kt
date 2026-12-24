@@ -2093,12 +2093,12 @@ class Config private constructor(
         swipe_noise_threshold = swipe_noise_threshold,
         swipe_high_velocity_threshold = swipe_high_velocity_threshold,
         swipe_smoothing_window = swipe_smoothing_window,
-        continuous_swipe_enabled = continuous_swipe_enabled,
+        continuous_swipe_enabled = continuous_swipe_enabled &&
+            !tribixbite.cleverkeys.quick.QuickRadicals.isQuickLanguage(primary_language),
         primary_language = primary_language,
         swipe_engine_mode = swipe_engine_mode,
         active_secondary_language = active_secondary_language,
-        swipe_typing_enabled = snapshotSwipeTyping(swipe_typing_enabled, focused_field_is_password, swipe_on_password_fields) &&
-            !tribixbite.cleverkeys.quick.QuickRadicals.isQuickLanguage(primary_language),
+        swipe_typing_enabled = snapshotSwipeTyping(swipe_typing_enabled, focused_field_is_password, swipe_on_password_fields),
         slider_speed_smoothing = slider_speed_smoothing,
         slider_speed_max = slider_speed_max,
         marginTop = marginTop,

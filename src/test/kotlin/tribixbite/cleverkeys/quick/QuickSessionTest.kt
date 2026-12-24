@@ -171,4 +171,71 @@ class QuickSessionTest {
         val afterIncognito = mruSession.onTextInput("日") as QuickSession.Action.UpdatePreedit
         assertThat(afterIncognito.candidates.first()).isEqualTo("香")
     }
+
+    @Test
+    fun `swipe code pair immediately commits top candidate and supports one-tap homophone replacement with MRU`() {
+        val mru = QuickMruStore(storageFile = null, asyncPersist = false)
+        val mruSession = QuickSession(table, mruStore = mru)
+
+        // Swipe 竹 -> 日 (ha): immediately commits #1 (白) while offering homophones in bar
+        val swipe = mruSession.onSwipeCodePair('竹', '日') as QuickSession.Action.Commit
+        assertThat(swipe.committedText).isEqualTo("白")
+        assertThat(swipe.preeditBadge).isEqualTo("竹日")
+        assertThat(swipe.isAssociation).isFalse()
+        assertThat(swipe.nextCandidates).containsAtLeast("白", "香")
+        assertThat(mruSession.isComposing).isFalse()
+        assertThat(mruSession.isSwipeReplaceActive).isTrue()
+        assertThat(mruSession.barPreedit).isEqualTo("竹日")
+
+        // Tapping alternative candidate 香 replaces 白 atomically and loads 香's associations
+        val replace = mruSession.onCandidateSelected("香") as QuickSession.Action.ReplaceCommitted
+        assertThat(replace.deleteLength).isEqualTo(1)
+        assertThat(replace.replacementText).isEqualTo("香")
+        assertThat(replace.isAssociation).isTrue()
+        assertThat(replace.nextCandidates.first()).isEqualTo("港")
+        assertThat(mruSession.isSwipeReplaceActive).isFalse()
+        assertThat(mruSession.isAssociationActive).isTrue()
+
+        // Next swipe of 竹 -> 日 now immediately commits 香 thanks to MRU promotion
+        val secondSwipe = mruSession.onSwipeCodePair('竹', '日') as QuickSession.Action.Commit
+        assertThat(secondSwipe.committedText).isEqualTo("香")
+        assertThat(secondSwipe.nextCandidates.first()).isEqualTo("香")
+
+        // Tapping the already-committed #1 candidate does a no-op edit and switches to associations
+        val confirmSame = mruSession.onCandidateSelected("香") as QuickSession.Action.ReplaceCommitted
+        assertThat(confirmSame.deleteLength).isEqualTo(0)
+        assertThat(confirmSame.replacementText).isEmpty()
+        assertThat(confirmSame.isAssociation).isTrue()
+        assertThat(confirmSame.nextCandidates.first()).isEqualTo("港")
+    }
+
+    @Test
+    fun `swipe replacement clears cleanly on backspace, space, tap, or next swipe, and supports non-instant mode`() {
+        // Backspace after swipe clears replacement state and passes through to delete committed char
+        val swipe1 = session.onSwipeCodePair('日', '月') as QuickSession.Action.Commit
+        assertThat(swipe1.committedText).isEqualTo("明")
+        assertThat(session.isSwipeReplaceActive).isTrue()
+        assertThat(session.onBackspace()).isEqualTo(QuickSession.Action.PassThrough)
+        assertThat(session.isSwipeReplaceActive).isFalse()
+
+        // Space after swipe clears replacement state and passes through
+        session.onSwipeCodePair('日', '月')
+        assertThat(session.onSpace()).isEqualTo(QuickSession.Action.PassThrough)
+        assertThat(session.isSwipeReplaceActive).isFalse()
+
+        // Half-typed single tap followed by swipe commits both, and replacement only deletes the swiped char
+        session.onTextInput("日")
+        val combined = session.onSwipeCodePair('竹', '日') as QuickSession.Action.Commit
+        assertThat(combined.committedText).isEqualTo("日白")
+        val replaceOnlySwiped = session.onCandidateSelected("香") as QuickSession.Action.ReplaceCommitted
+        assertThat(replaceOnlySwiped.deleteLength).isEqualTo(1)
+        assertThat(replaceOnlySwiped.replacementText).isEqualTo("香")
+
+        // Non-instant mode (blind fields like Termux) shows preedit & candidates without committing yet
+        val blindSwipe = session.onSwipeCodePair('日', '月', instantCommit = false) as QuickSession.Action.UpdatePreedit
+        assertThat(blindSwipe.preedit).isEqualTo("日月")
+        assertThat(blindSwipe.candidates.first()).isEqualTo("明")
+        assertThat(session.isComposing).isTrue()
+        assertThat(session.isSwipeReplaceActive).isFalse()
+    }
 }

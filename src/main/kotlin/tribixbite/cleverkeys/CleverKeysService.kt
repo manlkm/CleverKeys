@@ -2552,10 +2552,35 @@ class CleverKeysService : InputMethodService(),
         /** CTC-only unsmoothed trace (+ lift sample); null → CTC uses [swipePath]. */
         ctcTrace: RawSwipeTrace? = null,
     ) {
-        // v1.32.350: Delegated to InputCoordinator
         val ic = currentInputConnection
+        val quickController = _quickController
+        if (quickController != null && quickController.isEnabled) {
+            val rawPoints = ctcTrace?.points?.takeIf { it.isNotEmpty() } ?: swipePath
+            val startKey = rawPoints.firstOrNull()?.let { _keyboardView.getKeyAtPosition(it.x, it.y) }
+            val endKey = rawPoints.lastOrNull()?.let { _keyboardView.getKeyAtPosition(it.x, it.y) }
+            val headCode = keyToQuickCode(startKey)
+                ?: swipedKeys.firstNotNullOfOrNull { keyToQuickCode(it) }
+            val tailCode = keyToQuickCode(endKey)
+                ?: swipedKeys.lastOrNull { keyToQuickCode(it) != null }?.let { keyToQuickCode(it) }
+            if (headCode != null && tailCode != null) {
+                quickController.handleSwipeCodePair(headCode, tailCode, ic)
+            }
+            control?.complete(null)
+            return
+        }
+        // v1.32.350: Delegated to InputCoordinator
         val editorInfo = currentInputEditorInfo
         _inputCoordinator.handleSwipeTyping(swipedKeys, swipePath, timestamps, ic, editorInfo, resources, wasShiftActive, wasShiftLocked, control, ctcTrace)
+    }
+
+    private fun keyToQuickCode(key: KeyboardData.Key?): Char? {
+        val kv = key?.keys?.getOrNull(0) ?: return null
+        val ch = when (kv.getKind()) {
+            KeyValue.Kind.Char -> kv.getChar()
+            KeyValue.Kind.String -> kv.getString().singleOrNull() ?: return null
+            else -> return null
+        }
+        return tribixbite.cleverkeys.quick.QuickRadicals.toCodeChar(ch)
     }
 
     /**

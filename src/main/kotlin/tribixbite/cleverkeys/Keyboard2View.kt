@@ -1845,7 +1845,7 @@ class Keyboard2View @JvmOverloads constructor(
      * [KeyboardGeometry.keyAt] (the verbatim-extracted hit-test geometry) so tap
      * and swipe hit-testing share one code path with the a11y virtual-view tree.
      */
-    private fun getKeyAtPosition(tx: Float, ty: Float): KeyboardData.Key? {
+    internal fun getKeyAtPosition(tx: Float, ty: Float): KeyboardData.Key? {
         val keyboard = _keyboard ?: return null
         val params = geometryParams() ?: return null
         return KeyboardGeometry.keyAt(keyboard, params, tx, ty)
