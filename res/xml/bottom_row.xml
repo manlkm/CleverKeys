@@ -10,6 +10,6 @@
        them (defaultChecked=true keeps them visible for multi-layout users by default;
        LayoutModifier still hides them when only one layout is enabled). -->
   <key width="3.65" key0="space" key7="loc switch_forward" key8="loc switch_backward" key5="cursor_left" key6="cursor_right"/>
-  <key width="1.1" key0="loc compose" key7="up" key6="right" key5="left" key8="down" key1="doc_home" key2="loc page_up" key3="doc_end" key4="loc page_down"/>
-  <key width="1.6" key0="enter" key1="loc voice_typing" key2="action" key3="one_handed_mode"/>
+  <key width="1.1" key0="voice_typing" key7="up" key6="right" key5="left" key8="down" key1="doc_home" key2="loc page_up" key3="doc_end" key4="loc page_down"/>
+  <key width="1.6" key0="enter" key1="loc compose" key2="action" key3="one_handed_mode"/>
 </row>

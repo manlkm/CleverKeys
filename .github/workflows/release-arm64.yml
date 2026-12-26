@@ -46,7 +46,16 @@ jobs:
           echo "Release keystore restored ($(wc -c < "$RUNNER_TEMP/release.keystore") bytes)"
 
       - name: Build signed arm64-v8a Release APK
-        run: ./gradlew assembleRelease -PabiFilter=arm64-v8a --stacktrace
+        run: |
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.0.0-quick-7' }}"
+          EXTRA_ARGS=""
+          if [[ "$TAG" =~ (-quick-([0-9]+))$ ]]; then
+            SUFFIX="${BASH_REMATCH[1]}"
+            QUICK_NUM="${BASH_REMATCH[2]}"
+            EXTRA_ARGS="-PversionNameSuffix=${SUFFIX} -PquickBuildNumber=${QUICK_NUM}"
+          fi
+          echo "Building tag=$TAG with $EXTRA_ARGS"
+          ./gradlew assembleRelease -PabiFilter=arm64-v8a $EXTRA_ARGS --stacktrace
         env:
           RELEASE_KEYSTORE: ${{ runner.temp }}/release.keystore
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -58,7 +67,7 @@ jobs:
           APK=$(ls build/outputs/apk/release/*arm64-v8a*.apk | head -n 1)
           echo "Built APK: $APK"
           ls -lh "$APK"
-          unzip -l "$APK" | grep -E "quick3\.bin|quick5\.bin|cangjie_quick"
+          unzip -l "$APK" | grep -E "quick3\.bin|quick5\.bin|cangjie_quick|symbols_quick_"
           echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
         id: apk
 
@@ -71,7 +80,7 @@ jobs:
       - name: Attach APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.0.0-quick-2' }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.0.0-quick-7' }}
           APK: ${{ steps.apk.outputs.apk_path }}
         run: |
           if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
@@ -79,7 +88,7 @@ jobs:
           else
             gh release create "$TAG" "$APK" \
               --title "CleverKeys $TAG (arm64 Release)" \
-              --notes $'## 正式版 Release APK（arm64-v8a）\n\n- **中文速成三代／速成五代（Quick 3 & Quick 5）**：內置輕量二進制碼表＋香港常用字頻＋5,828 組聯想詞、第 3 碼自動上屏、7 欄展開選字格、8 方向全形中文標點短滑。\n- **本地最近常用字置頂（On-Device MRU）**：遵守無痕模式與 Learn From My Typing 私隱開關。\n- **單手模式（One-Handed Mode）**：Enter 鍵左下短滑（↙）即時開關，側欄支援還原全闊（⤢）、左右手切換（◀/▶）、闊度切換（80%/75%/85%），橫屏自動還原全闊。\n- **Release 正式版**：個人專屬金鑰簽章、R8 壓縮優化、App 名稱 `CleverKeys`（無 Debug 字樣）。' \
+              --notes $'## 正式版 Release APK（arm64-v8a）\n\n- **中文速成三代／速成五代（Quick 3 & Quick 5）**：內置輕量二進制碼表＋香港常用字頻＋5,828 組聯想詞、第 3 碼自動上屏、7 欄展開選字格、本地 MRU 常用字置頂。\n- **速成一筆滑行輸入（Quick Sliding）**：由頭碼一筆滑到尾碼放手即時上首選字，一點候選列即替換同碼字並自動學習。\n- **6 粒掣底排＋一撳符號盤（`!#1`）＋獨立語音掣**：保留 `Ctrl` 與 `Fn`，`!#1` 開兩頁完整中英符號與數字盤，`Enter` 左側獨立一撳咪高峰語音鍵（長按選語音引擎，四向滑動保留方向鍵）。\n- **單手模式（One-Handed Mode）**：`Enter` 鍵左下短滑（↙）即時開關。\n- **Release 正式版**：個人專屬金鑰簽章、版本號與 APK 檔名自動對應 tag（如 `CleverKeys-v2.0.0-quick-7-arm64-v8a.apk`）。' \
               -R "${{ github.repository }}"
           fi
 
