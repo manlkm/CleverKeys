@@ -3,7 +3,7 @@
      Preserves 100% of English QWERTY ASCII symbol positions (including ~ | {} <> ;: ?!),
      adds full-width Chinese punctuation on the middle-row subkeys, and pressing 重 shows
      all Chinese + English keyboard symbols in the candidate bar / grid. -->
-<keyboard name="速成五代 (Quick 5)" script="cangjie" language="zh-hk-q5">
+<keyboard name="速成五代 (Quick 5)" script="cangjie" language="zh-hk-q5" symbols="symbols_quick_1">
   <row>
     <key c="手" ne="1" nw="~" sw="`" se="loc esc"/>
     <key c="田" ne="2" nw="\@"/>
@@ -28,7 +28,7 @@
     <key c="中" nw="(" ne=")" sw="/" se="\\"/>
   </row>
   <row>
-    <key width="1.5" c="shift" nw="home" ne="end" se="loc tab" sw="loc capslock"/>
+    <key width="1.5" c="shift" nw="home" ne="end" se="loc tab" n="capslock"/>
     <key c="重" sw="～"/>
     <key c="難" ne="loc †"/>
     <key c="金" sw="."/>
