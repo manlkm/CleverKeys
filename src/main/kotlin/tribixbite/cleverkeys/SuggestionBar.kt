@@ -755,6 +755,9 @@ class SuggestionBar : LinearLayout {
     ) {
         dismissQuickGridPopup()
         val active = !preedit.isNullOrEmpty() || candidates.isNotEmpty()
+        if (active && isShowingTemporaryMessage) {
+            dismissTemporaryMessage()
+        }
         quickCompactMode = active
         quickPreeditText = preedit
         val metas = if (candidates.isEmpty()) emptyList() else List(candidates.size) { SuggestionMeta(origin) }

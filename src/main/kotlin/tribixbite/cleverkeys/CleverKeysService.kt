@@ -1018,6 +1018,11 @@ class CleverKeysService : InputMethodService(),
      * predictions and autocorrect stay empty until its language pack is imported).
      */
     fun announceLayoutLanguage(language: String) {
+        // Quick 3 / Quick 5 layouts are visually obvious from their Cangjie radicals; suppress
+        // the temporary suggestion-bar banner so it never blocks candidate selection.
+        if (tribixbite.cleverkeys.quick.QuickRadicals.isQuickLanguage(language)) {
+            return
+        }
         val name = LanguageDisplayNames.displayName(language, resources.configuration.locales[0])
         if (LanguageAvailability.isAvailable(this, language)) {
             showSuggestionBarMessage(getString(R.string.keyboard_lang_layout_active, name))
